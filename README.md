@@ -74,19 +74,21 @@ Configure seu reverse proxy (nginx/Traefik) para apontar o domínio para essa po
 - [x] Crie a imagem OG em `/public/og-image.jpg` (1200×630px)
 - [ ] Preencha `VITE_SITE_URL` no `.env` do servidor com a URL real
 - [ ] Preencha `VITE_WHATSAPP_LINK` no `.env` do servidor
-- [ ] Preencha `VITE_GA_ID` (Google Analytics 4, formato `G-XXXXXXXXXX`)
-- [ ] Preencha `VITE_META_PIXEL_ID` (Meta Pixel, só números)
+- [ ] No Tag Manager, inclua `community_click` e `offer_view` no acionador de eventos
 
-### Eventos medidos
+---
 
-| Ação | Google Analytics | Meta Pixel |
+## Medição
+
+Mesma estrutura de `antidotodigital.com.br`: banner de consentimento, Tag Manager e Tracking Hub (`track.js`). Analytics e Pixel são configurados no Tag Manager, não nesta página. Sem aceite, nada é enviado.
+
+| Ação | Tag Manager (`dataLayer`) | Tracking Hub |
 |---|---|---|
-| Abrir a página | `page_view` | `PageView` |
-| Chegar à seção de preços | `ver_oferta` | `ViewContent` |
-| Clicar para entrar na comunidade | `clique_comunidade` | `Lead` |
-| Clicar para falar do Pacote Anual | `clique_pacote_anual` | `Contact` |
+| Clicar para falar do Pacote Anual | `whatsapp_click` | `whatsapp_click` (automático) |
+| Clicar para entrar na comunidade | `community_click` | `outbound_click` (automático) |
+| Chegar à seção de preços | `offer_view` | `offer_view` |
 
-Os cliques levam o parâmetro `posicao` (`topo`, `hero`, `oferta` ou `final`). Eles medem a ida ao WhatsApp, não a entrada no grupo nem a venda. Sem os IDs, nada é carregado. O código está em `public/medicao.js`.
+Os cliques levam `cta_location`: `topo`, `hero`, `oferta` ou `final`. O código está em `public/medicao.js`.
 
 ---
 

@@ -13,8 +13,6 @@ services:
       - TZ=America/Sao_Paulo
       - VITE_WHATSAPP_LINK=${VITE_WHATSAPP_LINK}
       - VITE_SITE_URL=${VITE_SITE_URL}
-      - VITE_GA_ID=${VITE_GA_ID:-}
-      - VITE_META_PIXEL_ID=${VITE_META_PIXEL_ID:-}
     networks:
       - default
       - minha_rede
