@@ -74,8 +74,19 @@ Configure seu reverse proxy (nginx/Traefik) para apontar o domínio para essa po
 - [x] Crie a imagem OG em `/public/og-image.jpg` (1200×630px)
 - [ ] Preencha `VITE_SITE_URL` no `.env` do servidor com a URL real
 - [ ] Preencha `VITE_WHATSAPP_LINK` no `.env` do servidor
-- [ ] Ative o Google Analytics: descomente o bloco no `index.html` e insira o Measurement ID
-- [ ] Ative o Meta Pixel: descomente o bloco no `index.html` e insira o Pixel ID
+- [ ] Preencha `VITE_GA_ID` (Google Analytics 4, formato `G-XXXXXXXXXX`)
+- [ ] Preencha `VITE_META_PIXEL_ID` (Meta Pixel, só números)
+
+### Eventos medidos
+
+| Ação | Google Analytics | Meta Pixel |
+|---|---|---|
+| Abrir a página | `page_view` | `PageView` |
+| Chegar à seção de preços | `ver_oferta` | `ViewContent` |
+| Clicar para entrar na comunidade | `clique_comunidade` | `Lead` |
+| Clicar para falar do Pacote Anual | `clique_pacote_anual` | `Contact` |
+
+Os cliques levam o parâmetro `posicao` (`topo`, `hero`, `oferta` ou `final`). Eles medem a ida ao WhatsApp, não a entrada no grupo nem a venda. Sem os IDs, nada é carregado. O código está em `public/medicao.js`.
 
 ---
 
