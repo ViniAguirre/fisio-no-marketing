@@ -74,8 +74,21 @@ Configure seu reverse proxy (nginx/Traefik) para apontar o domínio para essa po
 - [x] Crie a imagem OG em `/public/og-image.jpg` (1200×630px)
 - [ ] Preencha `VITE_SITE_URL` no `.env` do servidor com a URL real
 - [ ] Preencha `VITE_WHATSAPP_LINK` no `.env` do servidor
-- [ ] Ative o Google Analytics: descomente o bloco no `index.html` e insira o Measurement ID
-- [ ] Ative o Meta Pixel: descomente o bloco no `index.html` e insira o Pixel ID
+- [ ] No Tag Manager, inclua `community_click` e `offer_view` no acionador de eventos
+
+---
+
+## Medição
+
+Mesma estrutura de `antidotodigital.com.br`: banner de consentimento, Tag Manager e Tracking Hub (`track.js`). Analytics e Pixel são configurados no Tag Manager, não nesta página. Sem aceite, nada é enviado.
+
+| Ação | Tag Manager (`dataLayer`) | Tracking Hub |
+|---|---|---|
+| Clicar para falar do Pacote Anual | `whatsapp_click` | `whatsapp_click` (automático) |
+| Clicar para entrar na comunidade | `community_click` | `outbound_click` (automático) |
+| Chegar à seção de preços | `offer_view` | `offer_view` |
+
+Os cliques levam `cta_location`: `topo`, `hero`, `oferta` ou `final`. O código está em `public/medicao.js`.
 
 ---
 
