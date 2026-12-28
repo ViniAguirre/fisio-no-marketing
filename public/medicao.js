@@ -51,7 +51,7 @@
 
   function aplicar(c) {
     consentimentoGoogle(c.analytics, c.marketing, 'update');
-    if (window.ade) window.ade('consent', c.analytics ? 'granted' : 'denied');
+    if (window.ade) window.ade('consent', c.analytics ? 'granted' : 'denied', { marketing: c.marketing });
     if (c.analytics || c.marketing) carregarGtm();
   }
 
@@ -137,7 +137,8 @@
     var obs = new IntersectionObserver(function (itens) {
       if (!itens.some(function (i) { return i.isIntersecting; })) return;
       obs.disconnect();
-      window.dataLayer.push({ event: 'offer_view' });
+      // Zera a posição: o GTM guarda o valor do último botão clicado.
+      window.dataLayer.push({ event: 'offer_view', cta_location: undefined });
       if (window.ade) window.ade('track', 'offer_view', {});
     }, { rootMargin: '0px 0px -40% 0px' });
     obs.observe(oferta);
