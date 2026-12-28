@@ -77,12 +77,19 @@
     desenhar(false);
   }
 
-  var CSS = '#adc,#adc *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}'
-    + '#adc .cx{position:fixed;z-index:1000;left:12px;right:12px;bottom:12px;max-width:760px;margin:0 auto;background:#1F2937;color:#F9FAFB;border:1px solid rgba(249,250,251,.2);border-radius:14px;padding:16px 18px;box-shadow:0 24px 60px rgba(31,41,55,.28)}'
-    + '#adc p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#E5E7EB}#adc a{color:#F5C77E;text-decoration:underline}'
-    + '#adc .ln{display:flex;gap:8px;flex-wrap:wrap}#adc label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:#F9FAFB;margin:0 0 10px}#adc input{width:18px;height:18px;margin:1px 0 0;accent-color:#D97706;flex-shrink:0}'
-    + '#adc button{min-height:40px;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid rgba(249,250,251,.3);background:transparent;color:#F9FAFB}'
-    + '#adc button.ok{background:#D97706;border-color:#D97706;color:#1F2937;font-weight:700}'
+  // Janela no centro da tela. Aceitar e Recusar têm o mesmo tamanho e ficam lado a
+  // lado: pela LGPD o aceite precisa ser livre, então recusar é tão fácil quanto.
+  var CSS = '#adc,#adc *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}'
+    + 'html.adc-aberto{overflow:hidden;scrollbar-gutter:stable}'
+    + '#adc dialog{position:fixed;inset:0;margin:auto;width:calc(100% - 32px);max-width:480px;height:fit-content;max-height:calc(100% - 32px);overflow:auto;background:#0F2240;color:#F1F6FB;border:1px solid rgba(241,246,251,.18);border-radius:18px;padding:28px 24px 22px;box-shadow:0 30px 80px rgba(0,0,0,.55)}'
+    + '#adc dialog::backdrop{background:rgba(6,18,37,.78)}'
+    + '#adc h2{margin:0 0 10px;font-size:21px;line-height:1.3;font-weight:600;color:#F1F6FB;outline:none}'
+    + '#adc p{margin:0 0 20px;font-size:15px;line-height:1.55;color:#C9D5E4}#adc a{color:#5FD3EC;text-decoration:underline}'
+    + '#adc .ln{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
+    + '#adc label{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:#F1F6FB;margin:0 0 16px;cursor:pointer}#adc input{width:20px;height:20px;margin:1px 0 0;accent-color:#00B4D8;flex-shrink:0}'
+    + '#adc button{min-height:48px;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid #F1F6FB;background:transparent;color:#F1F6FB}'
+    + '#adc button.ok{background:#00B4D8;border-color:#00B4D8;color:#061225}'
+    + '#adc button.tx{display:block;width:100%;min-height:44px;margin-top:8px;border-color:transparent;font-size:14px;font-weight:500;color:#C9D5E4;text-decoration:underline}'
     + '#adc button.pf{position:fixed;z-index:900;left:12px;bottom:12px;min-height:32px;padding:6px 12px;font-size:12px;border:1px solid rgba(249,250,251,.25);background:#0F2240;color:#AAB9CE;border-radius:999px;box-shadow:0 6px 18px rgba(31,41,55,.12)}'
     + '#adc button:focus-visible,#adc a:focus-visible,#adc input:focus-visible{outline:3px solid #F5C77E;outline-offset:2px}';
 
@@ -91,27 +98,42 @@
 
   function ao(id, fn) { raiz.querySelector(id).addEventListener('click', fn); }
 
+  // <dialog> nativo: prende o foco e deixa a página de trás inativa.
+  function abrirJanela(titulo, conteudo) {
+    raiz.innerHTML = '<dialog aria-labelledby="adc-t"><h2 id="adc-t" tabindex="-1" autofocus>' + titulo + '</h2>' + conteudo + '</dialog>';
+    var janela = raiz.querySelector('dialog');
+    // Esc fecha sem aceitar nada; sem escolha salva, a pergunta volta na próxima visita.
+    janela.addEventListener('cancel', function (e) { e.preventDefault(); mostrarBotao(); });
+    if (janela.showModal) janela.showModal(); else janela.setAttribute('open', '');
+    document.documentElement.classList.add('adc-aberto');
+  }
+
+  function mostrarBotao() {
+    document.documentElement.classList.remove('adc-aberto');
+    raiz.innerHTML = '<button type="button" class="pf" id="adc-r">Preferências de cookies</button>';
+    ao('#adc-r', function () { desenhar(true); });
+  }
+
   function desenhar(preferencias) {
     if (preferencias) {
-      raiz.innerHTML = '<section class="cx" role="dialog" aria-label="Preferências de cookies"><p>Os cookies essenciais ficam sempre ativos. Escolha os opcionais:</p>'
+      abrirJanela('Preferências de cookies', '<p>Os cookies essenciais ficam sempre ativos. Escolha os opcionais:</p>'
         + '<label><input type="checkbox" id="adc-a"><span>Analytics: medição de uso das páginas</span></label>'
         + '<label><input type="checkbox" id="adc-m"><span>Publicidade: medir e melhorar campanhas de anúncios</span></label>'
-        + '<div class="ln"><button type="button" class="ok" id="adc-s">Salvar escolha</button></div></section>';
+        + '<button type="button" class="ok" id="adc-s" style="width:100%">Salvar escolha</button>');
       var a = raiz.querySelector('#adc-a');
       var m = raiz.querySelector('#adc-m');
       a.checked = !!(escolha && escolha.analytics);
       m.checked = !!(escolha && escolha.marketing);
       ao('#adc-s', function () { salvar(a.checked, m.checked); });
-      a.focus();
     } else if (!escolha) {
-      raiz.innerHTML = '<section class="cx" role="dialog" aria-label="Consentimento de cookies"><p>Usamos cookies opcionais para medir as visitas e melhorar os anúncios. Eles só são ativados se você aceitar. <a href="https://antidotodigital.com.br/privacidade" target="_blank" rel="noopener">Política de Privacidade</a></p>'
-        + '<div class="ln"><button type="button" class="ok" id="adc-y">Aceitar cookies</button><button type="button" id="adc-n">Recusar</button><button type="button" id="adc-p">Personalizar</button></div></section>';
+      abrirJanela('Podemos usar cookies?', '<p>Eles medem as visitas e ajudam a melhorar a página e os anúncios. Só são ativados se você aceitar. <a href="https://antidotodigital.com.br/privacidade" target="_blank" rel="noopener">Política de Privacidade</a></p>'
+        + '<div class="ln"><button type="button" class="ok" id="adc-y">Aceitar</button><button type="button" id="adc-n">Recusar</button></div>'
+        + '<button type="button" class="tx" id="adc-p">Personalizar</button>');
       ao('#adc-y', function () { salvar(true, true); });
       ao('#adc-n', function () { salvar(false, false); });
       ao('#adc-p', function () { desenhar(true); });
     } else {
-      raiz.innerHTML = '<button type="button" class="pf" id="adc-r">Preferências de cookies</button>';
-      ao('#adc-r', function () { desenhar(true); });
+      mostrarBotao();
     }
   }
 

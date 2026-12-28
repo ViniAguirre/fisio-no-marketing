@@ -80,7 +80,7 @@ Configure seu reverse proxy (nginx/Traefik) para apontar o domínio para essa po
 
 ## Medição
 
-Mesma estrutura de `antidotodigital.com.br`: banner de consentimento, Tag Manager e Tracking Hub (`track.js`). Analytics e Pixel são configurados no Tag Manager, não nesta página. Sem aceite, nada é enviado.
+Mesma estrutura de `antidotodigital.com.br`: banner de consentimento, Tag Manager e Tracking Hub (`track.js`). Analytics e Pixel são configurados no Tag Manager, não nesta página. A pergunta abre numa janela no centro da tela, com Aceitar e Recusar do mesmo tamanho. Sem aceite, nada é enviado. Ao mudar `public/medicao.js`, aumente o `?v=` no `index.html`.
 
 | Ação | Tag Manager (`dataLayer`) | Tracking Hub |
 |---|---|---|
